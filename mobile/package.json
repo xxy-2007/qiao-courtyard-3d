@@ -1,0 +1,16 @@
+{
+  "name": "qiao-jiangxin-mobile",
+  "version": "1.2.0",
+  "private": true,
+  "description": "乔家大院 · 匠心 手机独立版（Three.js 3D 渲染管线）",
+  "scripts": {
+    "build:three": "node build-three.cjs",
+    "build": "node build-three.cjs && node build-web.cjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

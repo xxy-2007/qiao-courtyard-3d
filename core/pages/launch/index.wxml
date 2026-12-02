@@ -1,0 +1,48 @@
+<view class="screen" wx:if="{{choosing}}">
+ <view class="mast">
+  <view class="seal"><text class="seal-char">探</text></view>
+  <view class="mast-copy">
+   <text class="kicker">乔家大院探案　·　{{title}}</text>
+   <text class="title">请选择侦探与剧本</text>
+  </view>
+ </view>
+ <view class="case-tabs">
+  <button class="case-tab {{caseId===item.id?'active':''}}" wx:for="{{cases}}" wx:key="id" data-id="{{item.id}}" bindtap="selectCase">{{item.label}}</button>
+ </view>
+ <view class="divider"></view>
+ <view class="pair">
+  <button class="file {{selected==='male'?'selected':''}}" data-id="male" bindtap="selectDetective" aria-label="选择男侦探林砚">
+   <view class="photo-wrap"><image class="photo" src="./portraits/male.jpg" mode="aspectFill"/><view class="photo-fade"></view></view>
+   <view class="identity">
+    <text class="serial">1 号侦探</text>
+    <text class="name">林砚</text>
+    <text class="sex">男侦探</text>
+    <text class="motto">「看细节，查物证。」</text>
+   </view>
+   <text class="mark" wx:if="{{selected==='male'}}">已选</text>
+  </button>
+  <button class="file {{selected==='female'?'selected':''}}" data-id="female" bindtap="selectDetective" aria-label="选择女侦探沈知微">
+   <view class="photo-wrap"><image class="photo" src="./portraits/female.jpg" mode="aspectFill"/><view class="photo-fade"></view></view>
+   <view class="identity">
+    <text class="serial">2 号侦探</text>
+    <text class="name">沈知微</text>
+    <text class="sex">女侦探</text>
+    <text class="motto">「核账目，找漏洞。」</text>
+   </view>
+   <text class="mark" wx:if="{{selected==='female'}}">已选</text>
+  </button>
+ </view>
+ <view class="foot">
+  <text class="hint">{{error || '两位侦探共用进度，剧情和线索完全相同。'}}</text>
+  <button class="enter" disabled="{{!selected || entering}}" bindtap="enter">{{entering?'正在进入…':selected?'以'+selectedName+'开始游戏　›':'请先选择侦探'}}</button>
+ </view>
+</view>
+<view class="loading" wx:else>
+ <view class="loading-card">
+  <view class="seal loading-seal"><text class="seal-char">探</text></view>
+  <text class="loading-title">{{title}}</text>
+  <text class="loading-sub">{{error || '正在加载院落场景，请稍候…'}}</text>
+  <view class="loading-bar" wx:if="{{!error}}"><view class="loading-fill"></view></view>
+  <button class="enter retry-btn" wx:if="{{error}}" bindtap="enter">重新进入</button>
+ </view>
+</view>

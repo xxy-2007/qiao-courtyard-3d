@@ -1,0 +1,1 @@
+<canvas type="webgl" id="gameCanvas" class="game" catchtouchstart="touchStart" catchtouchmove="touchMove" catchtouchend="touchEnd" catchtouchcancel="touchCancel"></canvas><canvas type="2d" id="uiCanvas" class="offscreen"></canvas><view wx:if="{{bootError}}" class="error"><text>游戏画面未能启动</text><text>{{bootError}}</text><button bindtap="retry">重新载入</button></view>

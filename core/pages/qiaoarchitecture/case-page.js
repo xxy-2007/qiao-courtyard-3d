@@ -1,0 +1,48 @@
+'use strict';
+const {KEY,INTRO,SITES,LINKS,ENDINGS}=require('./case-content');
+const {CourtyardCase}=require('./case-engine');
+const {createCaseFX}=require('./case-fx');
+const {projectPoint}=require('./architecture-controller');
+const id=e=>e&&e.currentTarget&&e.currentTarget.dataset.id;
+function attachCasePage(base){
+ const original={...base};base.data={...base.data,caseMode:false,casePanel:'',caseIntro:INTRO,caseSite:null,caseText:'',caseFeedback:'',caseClues:[],caseLinks:[],caseSites:[],casePins:[],caseSelected:[],caseChoice:'',caseRunning:false,caseTrials:0,caseHeard:false,caseSolved:false,caseCount:0,caseObjective:'先到入口影壁，询问周启',caseNear:null,caseEnding:null,caseStarted:false};
+ Object.assign(base,{
+ onLoad(options){original.onLoad.call(this,options);if(options&&options.case==='1'){let saved;try{saved=wx.getStorageSync(KEY);}catch(e){}this.caseGame=new CourtyardCase(saved);this.setData({caseMode:true,showGuide:false,casePanel:this.caseGame.ending?'ending':this.caseGame.started?'':'intro',caseStarted:this.caseGame.started,caseEnding:ENDINGS[this.caseGame.ending]||null});}},
+ refresh(force){if(!this.data.caseMode)return original.refresh.call(this,force);if(!this.game||!this.viewer||!this.controller)return;this.refreshCase(force);},
+ save(){original.save.call(this);if(this.caseGame)try{wx.setStorageSync(KEY,this.caseGame.snapshot());}catch(e){this.notice('调查记录暂未保存，请保留页面。');}},
+ disposeScene(){if(this.caseFX)this.caseFX.destroy();this.caseFX=null;this._caseRunStart=null;original.disposeScene.call(this);},
+ onFrame(){if(!this.data.caseMode)return original.onFrame.call(this);if(!this._alive||!this._visible||!this.caseGame||!this.viewer||!this.controller)return;const now=Date.now();if(now-this._lastUI<170)return;this._lastUI=now;
+  if(this._caseRunStart!==null&&this._caseRunStart!==undefined&&this.viewer.lastTime-this._caseRunStart>=1800){this._caseRunStart=null;const r=this.caseGame.observe();this.setData({caseRunning:false,caseFeedback:r.message,caseTrials:(this.caseGame.trials[this.caseGame.active]||[]).length});this.save();}
+  this.refreshCase(false);if(now-this._lastSaved>5000)this.save();},
+ onHide(){this._caseRunStart=null;if(this.data.caseMode)this.setData({caseRunning:false});original.onHide.call(this);},
+ renderExtras(frame,time){const stats=original.renderExtras.call(this,frame,time);if(this.caseFX&&this.data.casePanel==='field'){const s=this.caseFX.render(frame,time);stats.triangles+=s.triangles;stats.drawCalls+=s.drawCalls;}return stats;},
+ blocked(){return original.blocked.call(this)||this.data.caseMode&&(!this.caseGame.started||!!this.data.casePanel);},
+ onCanvasTouchStart(e){if(this.data.caseMode&&this.data.casePanel&&this.data.casePanel!=='field')return;original.onCanvasTouchStart.call(this,e);},
+ onCanvasTouchEnd(e){if(this.data.caseMode&&this.data.casePanel){this._gesture=null;return;}original.onCanvasTouchEnd.call(this,e);},
+ closePanels(refresh){original.closePanels.call(this,refresh);if(this.data.caseMode)this.caseClose();},
+ onInspect(){if(this.data.caseMode)return this.caseInspect();return original.onInspect.call(this);},
+ onShareAppMessage(){return this.data.caseMode?{title:'檐下无声｜走进乔家大院，核对每一份证词',path:'/pages/qiaoarchitecture/qiaoarchitecture?case=1'}:original.onShareAppMessage.call(this);},
+ refreshCase(force){const g=this.caseGame,p=this.viewer.game.player,frame=this.viewer.cameraFrame(),next=g.next(),sites=SITES.map(s=>({id:s.id,title:s.title,place:s.place,person:s.person,done:g.solved.includes(s.id),locked:!g.available(s.id)}));const near=SITES.filter(s=>g.available(s.id)&&this.game.mode==='ground'&&Math.hypot(p.x-s.groundAnchor.x,p.z-s.groundAnchor.z)<=s.radius&&Math.abs(p.y-s.groundAnchor.y)<1.3).sort((a,b)=>Math.hypot(p.x-a.groundAnchor.x,p.z-a.groundAnchor.z)-Math.hypot(p.x-b.groundAnchor.x,p.z-b.groundAnchor.z))[0];
+  const targets=SITES.filter(s=>g.available(s.id)&&(!g.solved.includes(s.id)||s.id===g.active));const pins=targets.map(s=>{const q=projectPoint(frame,{...s.groundAnchor,y:s.groundAnchor.y+.8},this.viewer.cssWidth,this.viewer.cssHeight);return q&&q.visible?{id:s.id,label:s.person+' · '+s.place,style:'left:'+q.x+'px;top:'+q.y+'px;'}:null;}).filter(Boolean);
+  const patch={caseStarted:g.started,caseSites:sites,caseCount:g.solved.length,caseClues:g.clues(),caseLinks:LINKS.map(l=>({id:l.id,title:l.title,question:l.question,done:g.links.includes(l.id)})),caseNear:near?{id:near.id,title:near.title,person:near.person}:null,casePins:pins,caseObjective:g.ending?'案件已记录，可回到院中复看':g.solved.includes('S6')?'证据齐全：打开案卷，决定如何交接':next?'下一步：'+next.place+' · '+next.question:'打开案卷，将现场记录连成三条证据链',mode:this.game.mode,weather:this.game.weather};
+  this._caseData=this._caseData||{};const delta={};for(const k of Object.keys(patch)){const v=JSON.stringify(patch[k]);if(force||v!==this._caseData[k]){this._caseData[k]=v;delta[k]=patch[k];}}if(Object.keys(delta).length)this.setData(delta);
+  this.fx.setState({scan:false,weather:this.data.casePanel==='field'&&this.data.caseSite&&this.data.caseSite.kind==='water'?'rain':'sun',currentId:'',mode:this.game.mode,unlocked:[],completion:false});this.viewer.setDioramaTargets(targets.map(s=>({id:s.id,...s.groundAnchor,radius:.5,kind:'clue'})));
+ },
+ caseBegin(){this.caseGame.start();this.game.setMode('ground');this.controller.setMode('ground');this.game.setWeather('sun');this.setData({casePanel:'',showGuide:false});this.refreshCase(true);this.save();this.notice('你是记录员林砚。先去影壁询问周启；点地行走，拖动观察。');},
+ caseClose(){this._caseRunStart=null;this.clearInput();if(this.caseFX)this.caseFX.clear();if(this.controller)this.controller.clearFocus();this.setData({casePanel:'',caseRunning:false,caseFeedback:'',caseSelected:[]});this.refreshCase(true);},
+ caseBook(){this.clearInput();this._caseRunStart=null;this.setData({casePanel:'book',caseRunning:false,caseSelected:[],caseFeedback:''});this.refreshCase(true);},
+ caseTrack(e){const site=SITES.find(s=>s.id===id(e))||this.caseGame.next();if(!site){this.caseBook();return;}if(!this.caseGame.available(site.id)){this.notice('先在案卷中核对三条证据链，再当面开箱。');return;}this.caseClose();if(this.game.mode!=='ground'){this.game.setMode('ground');this.controller.setMode('ground');}const check=this.caseGame.enter(site.id,this.viewer.game.player,this.game.mode,this.viewer.model);if(check.ok){this.caseOpen(site);return;}this._caseDestination=site.id;if(this.controller.walkTo(site.groundAnchor))this.notice('沿院门前往'+site.place+'。到达后点下方“询问与勘验”。');else{this.controller.focusAt({...site.focus,distance:Math.max(16,site.focus.distance)});this.notice('目标在'+site.place+'。当前路径受墙体阻挡，可沿院门用摇杆靠近；案卷保留地点。');}this.refreshCase(true);},
+ caseInspect(){const s=SITES.find(s=>s.id===(this.data.caseNear&&this.data.caseNear.id));if(!s){this.notice('先走近人物所在的现场圆环。');return;}const r=this.caseGame.enter(s.id,this.viewer.game.player,this.game.mode,this.viewer.model);if(!r.ok){this.notice(r.message);return;}this.caseOpen(s);},
+ caseOpen(s){this.clearInput();this.controller.focusAt(s.focus);this.setData({casePanel:'field',caseSite:{id:s.id,title:s.title,person:s.person,identity:s.identity,question:s.question,ask:s.ask,experiment:s.experiment,kind:s.kind,choices:s.choices.map(c=>({id:c[0],label:c[1]})),conclusions:s.conclusions.map(c=>({id:c[0],label:c[1]}))},caseText:this.caseGame.solved.includes(s.id)?s.after:s.opening,caseFeedback:'',caseHeard:this.caseGame.heard.includes(s.id),caseSolved:this.caseGame.solved.includes(s.id),caseChoice:'',caseTrials:0,caseRunning:false});if(this.caseFX)this.caseFX.clear();this.viewer.requestRender();},
+ caseAsk(){const r=this.caseGame.ask();this.setData({caseText:r.message,caseHeard:r.ok});this.save();},
+ caseCondition(e){this._caseRunStart=null;const value=id(e),r=this.caseGame.select(value);if(!r.ok){this.notice(r.message);return;}try{if(!this.caseFX)this.caseFX=createCaseFX(this.viewer.gl);const s=SITES.find(s=>s.id===this.caseGame.active);this.caseFX.set(s,value);this.controller.focusAt(s.focus);this.setData({caseChoice:value,caseRunning:false,caseFeedback:r.message});this.viewer.requestRender();}catch(error){this.setData({caseFeedback:'本机复演暂未准备好，请退出现场后重试。',caseChoice:''});}},
+ casePlay(){if(!this.data.caseChoice||this.data.caseRunning)return;this._caseRunStart=this.viewer.lastTime||0;this.setData({caseRunning:true,caseFeedback:'正在现场复演，请看模型中的路径与层位变化…'});this.viewer.resume();this.viewer.requestRender();},
+ caseConclude(e){if(this.data.caseRunning)return;const r=this.caseGame.conclude(id(e));this.setData({caseFeedback:r.message,caseSolved:r.ok||this.data.caseSolved});if(r.ok){this.setData({caseText:SITES.find(s=>s.id===this.caseGame.active).after});this.refreshCase(true);this.save();}},
+ caseSelectClue(e){const key=id(e);if(!this.caseGame.clues().some(c=>c.id===key))return;const a=this.data.caseSelected.slice(),n=a.includes(key)?a.filter(v=>v!==key):a.concat(key).slice(-2);this.setData({caseSelected:n,caseFeedback:''});},
+ caseLink(e){const r=this.caseGame.link(id(e),this.data.caseSelected);this.setData({caseFeedback:r.message});this.refreshCase(true);this.save();},
+ caseFinish(e){const r=this.caseGame.finish(id(e));if(!r.ok){this.notice(r.message);return;}this.setData({casePanel:'ending',caseEnding:ENDINGS[this.caseGame.ending]});this.save();this.controller.setMode('overview');this.game.setMode('overview');this.refreshCase(true);},
+ caseModeTap(e){if(this.data.casePanel)return;const mode=id(e);if(!['ground','roof','overview'].includes(mode))return;this.clearInput();this.game.setMode(mode);this.controller.setMode(mode);this.refreshCase(true);},
+ caseRecenter(){if(!this.controller||this.data.casePanel)return;this.clearInput();this.controller.recenter();this.refreshCase(true);},
+ });return base;
+}
+module.exports={attachCasePage};

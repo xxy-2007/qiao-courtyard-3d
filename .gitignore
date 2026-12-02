@@ -1,0 +1,15 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.gradle/
+build/
+local.properties
+mobile/.gradle/
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/deploy_modelscope/
+core/node_modules/
+core/.weapp/
+core/miniprogram_npm/

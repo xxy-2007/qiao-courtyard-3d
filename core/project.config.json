@@ -1,0 +1,94 @@
+{
+  "description": "沿用乔家大院原小程序账号，直接进入独立游戏",
+  "compileType": "miniprogram",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "appid": "wxef667d75015f86eb",
+  "projectname": "乔家大院-匠心遗恨-直接进入",
+  "libVersion": "3.15.2",
+  "setting": {
+    "es6": true,
+    "minified": true,
+    "urlCheck": true,
+    "postcss": false,
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "enhance": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    },
+    "coverView": true
+  },
+  "packOptions": {
+    "ignore": [
+      { "type": "folder", "value": "cloudfunctions" },
+      {
+        "value": "tests",
+        "type": "folder"
+      },
+      {
+        "value": "验证记录",
+        "type": "folder"
+      },
+      {
+        "value": ".md",
+        "type": "suffix"
+      },
+      {
+        "value": ".url",
+        "type": "suffix"
+      },
+      {
+        "value": ".cmd",
+        "type": "suffix"
+      },
+      {
+        "value": ".ps1",
+        "type": "suffix"
+      },
+      {
+        "value": ".html",
+        "type": "suffix"
+      },
+      {
+        "type": "file",
+        "value": "game.js"
+      },
+      {
+        "type": "file",
+        "value": "game.json"
+      },
+      {
+        "type": "file",
+        "value": "手机预览二维码.png"
+      }
+    ],
+    "include": [
+      {
+        "value": "qiao_scene_a/assets/scene-a.br",
+        "type": "file"
+      },
+      {
+        "value": "qiao_scene_b/assets/scene-b.br",
+        "type": "file"
+      },
+      {
+        "value": "qiao_scene_c/assets/scene-c.br",
+        "type": "file"
+      }
+    ]
+  },
+  "simulatorPluginLibVersion": {},
+  "editorSetting": {},
+  "miniprogramRoot": "./"
+}

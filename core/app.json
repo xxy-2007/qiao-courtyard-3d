@@ -1,0 +1,42 @@
+{
+  "pages": [
+    "pages/launch/index"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "pageOrientation": "landscape",
+    "backgroundColor": "#121418"
+  },
+  "subpackages": [
+    {
+      "root": "pages/qiaoarchitecture",
+      "name": "qiao_architecture",
+      "pages": [
+        "entry"
+      ]
+    },
+    {
+      "root": "qiao_scene_a",
+      "name": "qiao_scene_a",
+      "pages": [
+        "resource"
+      ]
+    },
+    {
+      "root": "qiao_scene_b",
+      "name": "qiao_scene_b",
+      "pages": [
+        "resource"
+      ]
+    },
+    {
+      "root": "qiao_scene_c",
+      "name": "qiao_scene_c",
+      "pages": [
+        "resource"
+      ]
+    }
+  ],
+  "lazyCodeLoading": "requiredComponents",
+  "style": "v2"
+}

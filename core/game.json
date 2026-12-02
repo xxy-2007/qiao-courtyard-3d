@@ -1,0 +1,22 @@
+{
+  "deviceOrientation": "landscape",
+  "showStatusBar": false,
+  "networkTimeout": {
+    "request": 30000,
+    "downloadFile": 60000
+  },
+  "subpackages": [
+    {
+      "name": "qiao_scene_a",
+      "root": "qiao_scene_a/"
+    },
+    {
+      "name": "qiao_scene_b",
+      "root": "qiao_scene_b/"
+    },
+    {
+      "name": "qiao_scene_c",
+      "root": "qiao_scene_c/"
+    }
+  ]
+}
